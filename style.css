@@ -1,0 +1,295 @@
+@font-face {
+  font-family: Jost;
+  src: url("fonts/jost.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+}
+
+:root {
+  --surface: #0b0c0e;
+  --line: #2c2f35;
+  --text: #e8e9eb;
+  --dim: #8d929b;
+  --planet: #fff;
+  --help-width: min(620px, 100vw);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: var(--text);
+  font: 15px/1.4 Jost, Futura, "Century Gothic", sans-serif;
+}
+
+[hidden] { display: none !important; }
+
+h1, h2, p { margin: 0; }
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  cursor: pointer;
+}
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* The scene and what is written on it */
+
+#stage { position: relative; height: 100%; overflow: hidden; }
+
+#scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+#scene.hovering { cursor: pointer; }
+#scene.dragging { cursor: grabbing; }
+
+.label, #hints, #fps {
+  position: absolute;
+  pointer-events: none;
+  -webkit-text-stroke: 3px #000;
+  paint-order: stroke fill;
+}
+
+.label {
+  left: 0;
+  top: 0;
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+#hints {
+  top: 20px;
+  left: 20px;
+  right: 440px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  font-size: 13px;
+  color: var(--dim);
+}
+#hints b { font-weight: 500; color: var(--text); }
+body.panel-open .when-free, body:not(.panel-open) .when-focus { display: none; }
+body.help-open :is(#hints, #time-controls, #planet-list, #panel) { visibility: hidden; }
+
+#fps { left: 20px; top: 64px; font-feature-settings: "tnum"; }
+
+/* Time, top right */
+
+#time-controls, #planet-list, #panel {
+  position: fixed;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+#time-controls {
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+#pause { width: 52px; text-align: left; }
+#help-button { padding-left: 12px; border-left: 1px solid var(--line); }
+#pause:hover, #help-button:hover { text-decoration: underline; text-underline-offset: 4px; }
+#speed-text { min-width: 16ch; color: var(--dim); font-feature-settings: "tnum"; white-space: nowrap; }
+
+#speed {
+  appearance: none;
+  width: 110px;
+  height: 20px;
+  margin: 0;
+  background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
+  cursor: pointer;
+}
+#speed::-webkit-slider-thumb {
+  appearance: none;
+  width: 3px;
+  height: 14px;
+  border: 0;
+  background: var(--text);
+}
+#speed::-moz-range-thumb {
+  width: 3px;
+  height: 14px;
+  border: 0;
+  border-radius: 0;
+  background: var(--text);
+}
+
+/* The planet list, right edge */
+
+#planet-list {
+  top: 60px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+}
+#planet-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 4px;
+  border-left: 2px solid transparent;
+}
+#planet-list svg { width: 32px; height: 24px; overflow: visible; color: var(--own); }
+#planet-list span { display: none; }
+#planet-list.open { width: 150px; }
+#planet-list.open span { display: inline; }
+#planet-list button:hover { background: #1a1c20; }
+#planet-list button.selected { background: #1a1c20; border-left-color: var(--own); }
+#planet-list button:focus-visible { outline-offset: -2px; }
+
+/* The description, along the bottom */
+
+#panel {
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  max-height: 50vh;
+  transform: translateY(calc(100% + 12px));
+  visibility: hidden;
+  transition: transform 0.25s ease, visibility 0.25s;
+}
+body.panel-open #panel { transform: none; visibility: visible; }
+
+#panel-bar { display: flex; flex: none; align-items: stretch; height: 44px; }
+#panel-toggle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 14px;
+  text-align: left;
+  white-space: nowrap;
+}
+#panel-toggle:focus-visible, #panel-close:focus-visible { outline-offset: -3px; }
+#panel-toggle:hover #panel-more { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+#panel-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--planet); }
+#panel-name { font-size: 18px; font-weight: 600; }
+#panel-type, #panel-more { color: var(--dim); font-size: 13px; }
+#panel-summary { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#panel.expanded #panel-summary { visibility: hidden; }
+#panel-close { width: 44px; border-left: 1px solid var(--line); font-size: 20px; }
+#panel-close:hover { background: #1a1c20; }
+
+#panel-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr);
+  gap: 16px 32px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px;
+  border-top: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+#panel-description { max-width: 60ch; text-wrap: pretty; }
+#panel-diagram { display: flex; align-items: center; gap: 10px; margin-top: 12px; color: var(--planet); }
+#panel-diagram svg { flex: 0 1 auto; min-width: 0; height: 90px; overflow: visible; }
+#panel-diagram p { flex: none; color: var(--dim); font-size: 13px; line-height: 1.25; }
+#panel-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); align-content: start; gap: 12px 32px; }
+#panel-stats h2 { padding-bottom: 4px; border-bottom: 1px solid var(--line); color: var(--dim); font-size: 13px; font-weight: 500; }
+#panel-stats dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 16px; margin: 6px 0 0; }
+#panel-stats dt { color: var(--dim); }
+#panel-stats dd { margin: 0; text-align: right; font-feature-settings: "tnum"; }
+
+/* Help */
+
+#help {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--help-width);
+  overflow-y: auto;
+  padding: 24px;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+#help-close { position: absolute; top: 24px; right: 24px; color: var(--dim); }
+#help-close:hover { color: var(--text); }
+#help a { color: inherit; text-underline-offset: 3px; }
+#help h1 { margin-right: 56px; font-size: 22px; font-weight: 600; }
+#help h2 { font-size: 15px; font-weight: 600; }
+#help-tabs { display: flex; gap: 20px; margin: 16px 0; border-bottom: 1px solid var(--line); }
+.tab { padding-bottom: 6px; border-bottom: 2px solid transparent; color: var(--dim); }
+.tab:hover, .tab.active { color: var(--text); }
+.tab.active { border-color: var(--text); }
+#help p { max-width: 62ch; }
+#help-credits h2 { margin-top: 16px; }
+
+#help table { width: 100%; margin: 12px 0; border-collapse: collapse; line-height: 1.25; }
+#help th { padding: 4px 12px 4px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 500; color: var(--dim); }
+#help td { padding: 4px 12px 4px 0; }
+#help tbody tr:first-child td { padding-top: 10px; }
+#help .group td { padding-top: 14px; }
+kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  font: 13px/20px Jost, "Segoe UI", system-ui, sans-serif;
+  text-align: center;
+}
+
+/* Loading and errors */
+
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  background: #000;
+}
+
+#progress {
+  appearance: none;
+  display: block;
+  width: min(240px, 100%);
+  height: 2px;
+  border: 0;
+  background: var(--line);
+}
+#progress::-webkit-progress-bar { background: var(--line); }
+#progress::-webkit-progress-value { background: var(--text); }
+#progress::-moz-progress-bar { background: var(--text); }
+
+#error p { max-width: 50ch; white-space: pre-line; }
+
+/* Narrow windows */
+
+@media (max-width: 800px) {
+  #time-controls { left: 12px; justify-content: space-between; }
+  #speed { flex: 1; }
+  #hints { display: none; }
+  #panel-type, #panel-summary { display: none; }
+  #panel-more { margin-left: auto; }
+  #panel-body { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
